@@ -71,8 +71,8 @@
     },
     {
       "name": "A Graph Signal Processing Perspective on Numerical Sequence Representations in LLM In-Context Learning",
-      "publisher": "arXiv",
-      "releaseDate": "2026",
+      "publisher": "EACL 2027",
+      "releaseDate": "2027",
       "url": "https://arxiv.org/abs/2608.03015",
       "summary": ""
     },
@@ -80,7 +80,7 @@
       "name": "Jacobian Scopes: A Unified Geometric Framework for Token-Level LLM Attribution",
       "publisher": "NeurIPS 2026",
       "releaseDate": "2026",
-      "url": "https://arxiv.org/abs/2601.16407",
+      "url": "https://openreview.net/forum?id=x0pAg7jich",
       "summary": ""
     },
     {
