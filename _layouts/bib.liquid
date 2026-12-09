@@ -214,7 +214,12 @@
             <button type="button" class="citation-close" aria-label="Close citation popup">&times;</button>
           </div>
           <button type="button" class="citation-copy" aria-label="Copy BibTeX citation for {{ entry.title | strip_html | escape }}">
-            <pre class="citation-text"><code>{{ entry.bibtex | hideCustomBibtex | strip | escape }}</code></pre>
+            {% if entry.key == 'liu2026jacobian' %}
+              {% capture citation_bibtex %}{% include citations/liu2026jacobian.bib %}{% endcapture %}
+            {% else %}
+              {% assign citation_bibtex = entry.bibtex | hideCustomBibtex %}
+            {% endif %}
+            <pre class="citation-text"><code>{{ citation_bibtex | strip | escape }}</code></pre>
             <span class="citation-status" aria-live="polite">Click to copy BibTeX</span>
           </button>
         </div>
