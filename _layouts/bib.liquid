@@ -203,7 +203,7 @@
       {% if entry.abstract %}
         <a class="abstract btn btn-sm z-depth-0" role="button">Abs</a>
       {% endif %}
-      {% if entry.arxiv %}
+      {% if entry.arxiv and entry.key != 'liu2026jacobian' %}
         <a href="http://arxiv.org/abs/{{ entry.arxiv }}" class="btn btn-sm z-depth-0" role="button">arXiv</a>
       {% endif %}
       <details class="citation-popup">
