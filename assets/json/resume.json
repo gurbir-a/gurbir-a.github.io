@@ -57,14 +57,14 @@
   "publications": [
     {
       "name": "Causal and Interpretable Structures in LLM Compositional Tasks",
-      "publisher": "arXiv",
+      "publisher": "ICLR 2027",
       "releaseDate": "2026",
       "url": "https://arxiv.org/abs/2609.35970",
       "summary": ""
     },
     {
       "name": "The Direction of Ignorance: LLMs Encode and Temper a Unigram Prior",
-      "publisher": "arXiv",
+      "publisher": "ICLR 2027",
       "releaseDate": "2026",
       "url": "https://arxiv.org/abs/2609.02959",
       "summary": ""
