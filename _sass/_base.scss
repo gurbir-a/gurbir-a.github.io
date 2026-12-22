@@ -1639,7 +1639,10 @@ figure.cover {
 
       > em {
         border: 0;
-        font-weight: 500;
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.15em;
       }
     }
 
