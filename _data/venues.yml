@@ -7,3 +7,18 @@
 
 "Vision":
   color: "#009f36"
+
+# Display labels keyed by the original BibTeX booktitle, journal or conference note.
+"ICLR 2027":
+  abbr: ICLR
+  name: International Conference on Learning Representations
+  year: 2027
+
+"Conference of the European Chapter of the Association for Computational Linguistics (EACL)":
+  abbr: EACL
+
+"The Fortieth Annual Conference on Neural Information Processing Systems":
+  abbr: NeurIPS
+
+"SciPost Phys.":
+  name: SciPost Physics
