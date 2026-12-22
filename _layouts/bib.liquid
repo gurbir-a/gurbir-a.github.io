@@ -1,7 +1,27 @@
 ---
 ---
 <div class="row">
-  {% if site.enable_publication_thumbnails %}
+  {% if page.publication_index %}
+    {% assign venue = entry.booktitle | default: entry.journal | default: entry.school %}
+    {% if venue == blank and site.data.venues[entry.note] %}
+      {% assign venue = entry.note %}
+    {% elsif venue == blank and entry.archiveprefix == 'arXiv' %}
+      {% assign venue = 'arXiv preprint' %}
+    {% endif %}
+    {% assign venue_data = site.data.venues[venue] %}
+    {% assign venue_name = venue_data.name | default: venue %}
+    {% assign venue_year = venue_data.year | default: entry.year %}
+    <div class="col-sm-3 publication-venue">
+      {% if venue != blank or entry.abbr %}
+        <span class="venue-name{% if venue == 'arXiv preprint' %} preprint{% endif %}">
+          {{- entry.abbr | default: venue_data.abbr | default: venue | escape -}}
+        </span>
+      {% endif %}
+      {% if venue_year -%}
+        <time>{{ venue_year | escape }}</time>
+      {%- endif %}
+    </div>
+  {% elsif site.enable_publication_thumbnails %}
     <div class="col col-sm-2 abbr">
       {%- if entry.abbr -%}
         {%- if site.data.venues[entry.abbr] -%}
@@ -46,7 +66,10 @@
   {% endif %}
 
   <!-- Entry bib key -->
-  <div id="{{ entry.key }}" class="{% if site.enable_publication_thumbnails %}col-sm-8{% else %}col-sm-10{% endif %}">
+  <div
+    id="{{ entry.key }}"
+    class="{% if page.publication_index %}col-sm-9 publication-body{% elsif site.enable_publication_thumbnails %}col-sm-8{% else %}col-sm-10{% endif %}"
+  >
     <!-- Title -->
     <div class="title">
       {% if entry.url and entry.url != blank %}
@@ -154,44 +177,56 @@
       {% endif %}
     </div>
 
-    <!-- Journal/Book title and date -->
-    {% assign proceedings = 'inproceedings,incollection' | split: ',' %}
-    {% assign thesis = 'thesis,mastersthesis,phdthesis' | split: ',' %}
-    {% if entry.type == 'article' %}
-      {% capture entrytype %}<em>{{ entry.journal }}</em>{% endcapture %}
-    {% elsif proceedings contains entry.type %}
-      {% capture entrytype %}<em>In {{ entry.booktitle }}</em>{% endcapture %}
-    {% elsif thesis contains entry.type %}
-      {% capture entrytype %}<em>{{ entry.school }}</em>{% endcapture %}
+    {% if page.publication_index %}
+      {% if entry.note and entry.note != venue %}
+        <div class="periodical">{{ entry.note | escape }}</div>
+      {% endif %}
+      {% if entry.location %}
+        <div class="periodical">{{ entry.location | escape }}</div>
+      {% endif %}
+      {% if entry.additional_info %}
+        <div class="periodical">{{ entry.additional_info | markdownify }}</div>
+      {% endif %}
     {% else %}
-      {% capture entrytype %}{% endcapture %}
+      <!-- Journal/Book title and date -->
+      {% assign proceedings = 'inproceedings,incollection' | split: ',' %}
+      {% assign thesis = 'thesis,mastersthesis,phdthesis' | split: ',' %}
+      {% if entry.type == 'article' %}
+        {% capture entrytype %}<em>{{ entry.journal }}</em>{% endcapture %}
+      {% elsif proceedings contains entry.type %}
+        {% capture entrytype %}<em>In {{ entry.booktitle }}</em>{% endcapture %}
+      {% elsif thesis contains entry.type %}
+        {% capture entrytype %}<em>{{ entry.school }}</em>{% endcapture %}
+      {% else %}
+        {% capture entrytype %}{% endcapture %}
+      {% endif %}
+      {% assign entrymonth = '' %}
+      {% assign entryyear = '' %}
+      {% if entry.month %}
+        {% capture entrymonth %}{{ " " }}{{ entry.month | capitalize }}{% endcapture %}
+      {% endif %}
+      {% if entry.year and entry.note != 'ICLR 2027' %}
+        {% capture entryyear %}{{ " " }}{{ entry.year }}{% endcapture %}
+      {% endif %}
+      {% if entry.location %}
+        {% capture entrytype %}{{ entrytype }}{{ ", " }}{{ entry.location }}{% endcapture %}
+      {% endif -%}
+      {% if entry.additional_info %}
+        {% capture entrytype %}{{ entrytype }}{{ entry.additional_info | markdownify | remove: '<p>' | remove: '</p>' }}{% endcapture %}
+      {% endif %}
+      {% capture hook_exists %}{% file_exists _includes/hook/bib.liquid %}{% endcapture %}
+      {% if hook_exists == 'true' %}
+        {% include hook/bib.liquid %}
+      {% endif %}
+      {% assign entrytype_text = entrytype | strip_html | strip %}
+      {% capture periodical %}{{ entrytype }}{% if entrytype_text != "" and entryyear != "" %}, {% endif %}{{ entrymonth }}{{ entryyear }}{% endcapture %}
+      <div class="periodical">
+        {{ periodical | strip }}
+      </div>
+      <div class="periodical">
+        {{ entry.note | strip }}
+      </div>
     {% endif %}
-    {% assign entrymonth = "" %}
-    {% assign entryyear = "" %}
-    {% if entry.month %}
-      {% capture entrymonth %}{{ " " }}{{ entry.month | capitalize }}{% endcapture %}
-    {% endif %}
-    {% if entry.year and entry.note != 'ICLR 2027' %}
-      {% capture entryyear %}{{ " " }}{{ entry.year }}{% endcapture %}
-    {% endif %}
-    {% if entry.location %}
-      {% capture entrytype %}{{ entrytype }}{{ ", " }}{{ entry.location }}{% endcapture %}
-    {% endif -%}
-    {% if entry.additional_info %}
-      {% capture entrytype %}{{ entrytype }}{{ entry.additional_info | markdownify | remove: '<p>' | remove: '</p>' }}{% endcapture %}
-    {% endif %}
-    {% capture hook_exists %}{% file_exists _includes/hook/bib.liquid %}{% endcapture %}
-    {% if hook_exists == 'true' %}
-      {% include hook/bib.liquid %}
-    {% endif %}
-    {% assign entrytype_text = entrytype | strip_html | strip %}
-    {% capture periodical %}{{ entrytype }}{% if entrytype_text != "" and entryyear != "" %}, {% endif %}{{ entrymonth }}{{ entryyear }}{% endcapture %}
-    <div class="periodical">
-      {{ periodical | strip }}
-    </div>
-    <div class="periodical">
-      {{ entry.note | strip }}
-    </div>
 
     <!-- Links/Buttons -->
     <div class="links">
@@ -207,10 +242,10 @@
         <a href="http://arxiv.org/abs/{{ entry.arxiv }}" class="btn btn-sm z-depth-0" role="button">arXiv</a>
       {% endif %}
       <details class="citation-popup">
-        <summary class="citation-trigger">Cite</summary>
+        <summary class="citation-trigger" aria-label="Cite {{ entry.title | strip_html | escape }}">Cite</summary>
         <div class="citation-panel">
           <div class="citation-header">
-            <strong>Cite this paper</strong>
+            <strong>{{ venue_name | default: 'Cite this paper' | escape }}</strong>
             <button type="button" class="citation-close" aria-label="Close citation popup">&times;</button>
           </div>
           <button type="button" class="citation-copy" aria-label="Copy BibTeX citation for {{ entry.title | strip_html | escape }}">
@@ -219,7 +254,7 @@
             {% else %}
               {% assign citation_bibtex = entry.bibtex | hideCustomBibtex %}
             {% endif %}
-            <pre class="citation-text"><code>{{ citation_bibtex | strip | escape }}</code></pre>
+            <pre class="citation-text">{{ citation_bibtex | strip | escape }}</pre>
             <span class="citation-status" aria-live="polite">Click to copy BibTeX</span>
           </button>
         </div>
@@ -381,4 +416,3 @@
     {% endif %}
   </div>
 </div>
-

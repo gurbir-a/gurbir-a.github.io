@@ -1,27 +1,34 @@
 import { highlightSearchTerm } from "./highlight-search-term.js";
 
 document.addEventListener("DOMContentLoaded", function () {
-  // actual bibsearch logic
-  const filterItems = (searchTerm) => {
-    document.querySelectorAll(".bibliography, .unloaded").forEach((element) => element.classList.remove("unloaded"));
+  const input = document.getElementById("bibsearch");
+  const status = document.getElementById("bibsearch-status");
+  const normalize = (text) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim();
 
-    // highlight-search-term
-    if (CSS.highlights) {
-      const nonMatchingElements = highlightSearchTerm({ search: searchTerm, selector: ".bibliography > li" });
-      if (nonMatchingElements == null) {
-        return;
-      }
-      nonMatchingElements.forEach((element) => {
-        element.classList.add("unloaded");
-      });
-    } else {
-      // Simply add unloaded class to all non-matching items if Browser does not support CSS highlights
-      document.querySelectorAll(".bibliography > li").forEach((element, index) => {
-        const text = element.innerText.toLowerCase();
-        if (text.indexOf(searchTerm) == -1) {
-          element.classList.add("unloaded");
-        }
-      });
+  // Index the displayed year and full venue, without matching a different year in the copied BibTeX.
+  const papers = Array.from(document.querySelectorAll(".bibliography > li"), (element) => {
+    const fields = element.querySelectorAll(".venue-name, time, .title, .author, .periodical, .citation-header strong");
+    const values = Array.from(fields, (field) => field.textContent);
+    values.push(element.querySelector(".title a")?.href);
+    const text = normalize(values.join(" "));
+    const key = element.querySelector(".publication-body")?.id.toLowerCase();
+    return { element, text, key };
+  });
+
+  const filterItems = (searchTerm) => {
+    const query = normalize(searchTerm);
+    const words = query.split(" ");
+    let count = 0;
+    document.querySelectorAll(".bibliography.unloaded").forEach((element) => element.classList.remove("unloaded"));
+    papers.forEach(({ element, text, key }) => {
+      const match = query === key || words.every((word) => text.includes(word));
+      element.classList.toggle("unloaded", !match);
+      if (match) count++;
+    });
+    highlightSearchTerm({ search: searchTerm.trim().toLowerCase(), selector: ".bibliography > li:not(.unloaded)" });
+    if (status) {
+      const results = count ? `${count} ${count === 1 ? "paper" : "papers"}` : "No matching papers. Try another title, author, venue or year.";
+      status.textContent = query ? results : "";
     }
 
     document.querySelectorAll("h2.bibliography").forEach(function (element) {
@@ -50,18 +57,18 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   };
 
+  let timeoutId;
   const updateInputField = () => {
+    clearTimeout(timeoutId);
     const hashValue = decodeURIComponent(window.location.hash.substring(1)); // Remove the '#' character
-    document.getElementById("bibsearch").value = hashValue;
+    input.value = hashValue;
     filterItems(hashValue);
   };
 
-  // Sensitive search. Only start searching if there's been no input for 300 ms
-  let timeoutId;
-  document.getElementById("bibsearch").addEventListener("input", function () {
+  // Wait for a pause in typing before updating results.
+  input.addEventListener("input", function () {
     clearTimeout(timeoutId); // Clear the previous timeout
-    const searchTerm = this.value.toLowerCase();
-    timeoutId = setTimeout(filterItems(searchTerm), 300);
+    timeoutId = setTimeout(filterItems, 300, this.value);
   });
 
   window.addEventListener("hashchange", updateInputField); // Update the filter when the hash changes

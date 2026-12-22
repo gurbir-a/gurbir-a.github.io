@@ -1204,8 +1204,7 @@ ninja-keys::part(ninja-input-wrapper) {
   width: 100%;
 }
 
-.newsletter-form-input,
-.bibsearch-form-input {
+.newsletter-form-input {
   color: var(--global-newsletter-text-color);
   background: var(--global-newsletter-bg-color);
   border: 1px solid var(--global-newsletter-text-color);
@@ -1424,8 +1423,7 @@ figure.cover {
   }
 }
 
-
-// Match the approved citation preview without inheriting MDB button styles.
+// Citation disclosure shared by bibliography lists.
 .publications .citation-popup {
   display: block;
   margin-top: 0.5rem;
@@ -1444,8 +1442,12 @@ figure.cover {
     text-transform: none;
     margin: 0;
 
-    &::-webkit-details-marker { display: none; }
-    &:hover { border-color: var(--global-theme-color); }
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &:hover {
+      border-color: var(--global-theme-color);
+    }
   }
 
   .citation-panel {
@@ -1468,7 +1470,8 @@ figure.cover {
     margin-bottom: 12px;
   }
 
-  .citation-close, .citation-copy {
+  .citation-close,
+  .citation-copy {
     color: var(--global-text-color);
     background: var(--global-bg-color);
     font: inherit;
@@ -1491,7 +1494,7 @@ figure.cover {
     border-radius: 4px;
   }
 
-  pre.citation-text, pre.citation-text code {
+  pre.citation-text {
     display: block;
     margin: 0;
     padding: 0;
@@ -1512,6 +1515,204 @@ figure.cover {
   }
 }
 
+.publication-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  .post-title,
+  .publication-search {
+    margin: 0;
+  }
+
+  .publication-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 30%;
+    min-width: min(250px, 100%);
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.4rem;
+    background: color-mix(in srgb, var(--global-text-color) 5%, var(--global-bg-color));
+    font-size: 0.875rem;
+
+    &:focus-within {
+      outline: 2px solid var(--global-theme-color);
+    }
+
+    input {
+      min-width: 0;
+      width: 100%;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      outline: none;
+
+      &::placeholder {
+        color: color-mix(in srgb, var(--global-text-color) 68%, var(--global-bg-color));
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      width: 100%;
+      font-size: 1rem;
+    }
+  }
+}
+
+.publication-index {
+  margin-top: 1rem;
+  --publication-muted: color-mix(in srgb, var(--global-text-color) 72%, var(--global-bg-color));
+
+  ::highlight(search) {
+    background-color: color-mix(in srgb, var(--global-theme-color) 22%, var(--global-bg-color));
+    color: var(--global-text-color);
+  }
+
+  #bibsearch-status:not(:empty) {
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+  }
+
+  ol.bibliography > li {
+    margin: 0;
+    padding: 1.3125rem 0;
+    border-top: 1px solid var(--global-divider-color);
+
+    // Anchor Cite to the row so its panel stays in the normal flow below the authors.
+    .row {
+      position: relative;
+    }
+
+    .publication-body {
+      position: static;
+    }
+
+    .publication-venue {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      color: var(--publication-muted);
+      font-size: 0.875rem;
+      font-weight: 400;
+      overflow-wrap: anywhere;
+    }
+
+    .venue-name {
+      color: var(--global-theme-color);
+      color: color-mix(in srgb, var(--global-theme-color) 75%, var(--global-text-color));
+      font-size: 0.9375rem;
+      font-weight: 700;
+
+      &.preprint {
+        color: inherit;
+        font-weight: 500;
+      }
+
+      + time::before {
+        content: "·";
+        margin: 0 0.5rem;
+      }
+    }
+
+    .title {
+      font-size: 1.0625rem;
+      font-weight: 500;
+      line-height: 1.36;
+      text-wrap: pretty;
+
+      a:not(:hover, :focus-visible) {
+        color: inherit;
+      }
+    }
+
+    .author,
+    .periodical {
+      margin-top: 0.3rem;
+      color: var(--publication-muted);
+      font-size: 0.875rem;
+      font-weight: 400;
+
+      > em {
+        border: 0;
+        font-weight: 500;
+      }
+    }
+
+    .citation-popup {
+      margin: 0;
+      max-width: none;
+    }
+
+    .citation-trigger {
+      position: absolute;
+      top: -0.625rem;
+      right: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.45rem;
+      min-width: 44px;
+      min-height: 44px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--publication-muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+
+      &::after {
+        content: "";
+        width: 0.45rem;
+        height: 0.45rem;
+        margin: 0 2px 3px 0;
+        border: solid currentColor;
+        border-width: 0 1px 1px 0;
+        transform: rotate(45deg);
+      }
+    }
+
+    .citation-trigger:hover,
+    details[open] .citation-trigger {
+      color: var(--global-theme-color);
+    }
+
+    details[open] .citation-trigger::after {
+      transform: rotate(225deg);
+      margin-bottom: -3px;
+    }
+
+    @media (min-width: 576px) {
+      .title,
+      .author {
+        padding-right: 4rem;
+      }
+    }
+
+    @media (min-width: 576px) and (max-width: 719.98px) {
+      .publication-venue {
+        flex-direction: column;
+      }
+      .venue-name + time::before {
+        content: none;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .publication-venue {
+        padding-right: 5rem;
+        min-height: 38px;
+      }
+    }
+  }
+}
+
 @media print {
-  .publications .citation-popup { display: none; }
+  .publications .citation-popup {
+    display: none;
+  }
 }
